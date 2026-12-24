@@ -87,7 +87,7 @@ If Open-Meteo or Discord rejects a request, the tool returns an error with the d
 ## Test with MCP Inspector
 
 ```bash
-DISCORD_WEBHOOK_URL="<url>" npx @modelcontextprotocol/inspector ./target/release/mcp-weather-discord
+npx @modelcontextprotocol/inspector -e DISCORD_WEBHOOK_URL="<url>" ./target/release/mcp-weather-discord
 ```
 
 Calling the tool from the Inspector posts a real message to your channel.
