@@ -1,2 +1,4 @@
+# Build output, recreated by cargo build
 /target
+# Holds the secret webhook URL, so it must never be committed
 .env

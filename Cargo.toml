@@ -1,16 +1,29 @@
+# Cargo manifest: describes the package and the libraries it depends on.
+# The name and version are also what the server reports to MCP clients.
 [package]
 name = "mcp-weather-discord"
 version = "0.1.0"
+# The Rust language edition, not the compiler version.
 edition = "2024"
 
 [dependencies]
+# Reads settings into a struct. Default features are off because they add file formats not used here.
 config = { version = "0.15.27", default-features = false }
+# Loads the .env file into the environment.
 dotenvy = "0.15.7"
+# HTTP client for Open-Meteo and Discord. "json" adds JSON request and response bodies.
 reqwest = { version = "0.13.5", features = ["json"] }
+# The MCP SDK: "server" for the server side, "macros" for #[tool], "transport-io" for stdio.
 rmcp = { version = "3.17.0", features = ["server", "macros", "transport-io"] }
+# Generates the JSON Schema for the tool arguments.
 schemars = "1.2.3"
+# Converts between Rust types and formats such as JSON. "derive" adds the #[derive] macros.
 serde = { version = "1.0.230", features = ["derive"] }
+# JSON support for serde, including the json! macro.
 serde_json = "1.0.157"
+# The async runtime: a multi-threaded scheduler, #[tokio::main], and async stdin and stdout.
 tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "io-std"] }
+# Logging macros such as tracing::info!.
 tracing = "0.1.45"
+# Prints the logs. "env-filter" adds filtering by level, set with RUST_LOG.
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
