@@ -90,7 +90,7 @@ If Open-Meteo or Discord rejects a request, the tool returns an error with the d
 
 ## Configuration
 
-Set these in `.env` or as environment variables. Environment variables take precedence, including any set in the MCP client's configuration.
+Set these in `.env` or as environment variables. At startup, [`dotenvy`](https://crates.io/crates/dotenvy) loads `.env` into the environment and [`config`](https://crates.io/crates/config) reads the values into the `Settings` struct in `src/settings.rs`. Environment variables take precedence, including any set in the MCP client's configuration.
 
 The server uses the nearest `.env` at or above the folder containing the binary, whichever folder the client starts it from. With the default build location, that is the one in the repository root. If you move the binary elsewhere, put a `.env` next to it. Restart the server after changing the file.
 
