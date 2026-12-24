@@ -23,7 +23,8 @@ struct WeatherArgs {
     /// Longitude in decimal degrees (-180 to 180)
     longitude: f64,
     /// Display name for the location; coordinates are shown when omitted
-    location_name: Option<String>,
+    #[serde(default)]
+    location_name: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -163,9 +164,9 @@ fn describe(context: &str, error: reqwest::Error) -> String {
 }
 
 fn format_message(args: &WeatherArgs, weather: &WeatherResponse) -> String {
-    let location = match args.location_name.as_deref().map(str::trim) {
-        Some(name) if !name.is_empty() => name.to_owned(),
-        _ => format!("{}, {}", args.latitude, args.longitude),
+    let location = match args.location_name.trim() {
+        "" => format!("{}, {}", args.latitude, args.longitude),
+        name => name.to_owned(),
     };
     format!(
         "**Current weather for {location}**: {}{}, wind {} {}",
