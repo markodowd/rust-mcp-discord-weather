@@ -6,6 +6,8 @@ Example message:
 
 > **Current weather for Brasília**: 30.9°C, wind 6.1 km/h
 
+See [How it works](HOW_IT_WORKS.md) for the full flow from MCP client to Discord.
+
 ## Requirements
 
 - A recent stable [Rust toolchain](https://rustup.rs) and a C compiler (used to build the TLS dependency)
