@@ -8,7 +8,7 @@ use rmcp::{
     model::{CallToolResult, ContentBlock, Implementation, ServerCapabilities, ServerConfig},
     tool, tool_handler, tool_router,
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use tracing_subscriber::EnvFilter;
 
@@ -25,6 +25,20 @@ struct WeatherArgs {
     /// Display name for the location; coordinates are shown when omitted
     #[serde(default)]
     location_name: String,
+    /// Language of the posted message. Match the language the user is writing in, or use "en" if it
+    /// is not supported
+    #[serde(default)]
+    language: Language,
+}
+
+// Inlined and without per-variant docs so the schema stays a plain string enum.
+#[derive(Debug, Default, Clone, Copy, Deserialize, Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+#[schemars(inline)]
+enum Language {
+    #[default]
+    En,
+    Pt,
 }
 
 #[derive(Debug, Deserialize)]
@@ -168,13 +182,24 @@ fn format_message(args: &WeatherArgs, weather: &WeatherResponse) -> String {
         "" => format!("{}, {}", args.latitude, args.longitude),
         name => name.to_owned(),
     };
-    format!(
-        "**Current weather for {location}**: {}{}, wind {} {}",
-        weather.current.temperature_2m,
-        weather.current_units.temperature_2m,
-        weather.current.wind_speed_10m,
-        weather.current_units.wind_speed_10m,
-    )
+    let temperature = weather.current.temperature_2m.to_string();
+    let temperature_unit = &weather.current_units.temperature_2m;
+    let wind = weather.current.wind_speed_10m.to_string();
+    let wind_unit = &weather.current_units.wind_speed_10m;
+
+    match args.language {
+        Language::En => format!(
+            "**Current weather for {location}**: {temperature}{temperature_unit}, wind {wind} {wind_unit}"
+        ),
+        Language::Pt => {
+            // Portuguese uses a decimal comma.
+            let temperature = temperature.replace('.', ",");
+            let wind = wind.replace('.', ",");
+            format!(
+                "**Tempo atual em {location}**: {temperature}{temperature_unit}, vento {wind} {wind_unit}"
+            )
+        }
+    }
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

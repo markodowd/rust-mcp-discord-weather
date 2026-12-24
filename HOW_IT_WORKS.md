@@ -42,12 +42,15 @@ The server does not look up place names. The model turns "Dublin" into coordinat
   "arguments": {
     "latitude": 53.3498,
     "longitude": -6.2603,
-    "location_name": "Dublin"
+    "location_name": "Dublin",
+    "language": "en"
   }
 }
 ```
 
 `location_name` is optional and only used as a label in the message.
+
+`language` is optional too: `en` (the default) or `pt`. The server never sees your conversation, so it cannot detect the language itself. The argument's description tells the model to match the language you are writing in.
 
 ## 3. Server to Open-Meteo
 
@@ -68,7 +71,7 @@ These are the parts of the response it uses:
 
 ## 4. Server to Discord
 
-The server formats those values into one line and posts it to the webhook URL:
+The server formats those values into one line in the requested language and posts it to the webhook URL:
 
 ```json
 {

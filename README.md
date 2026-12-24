@@ -6,6 +6,10 @@ Example message:
 
 > **Current weather for Brasília**: 30.9°C, wind 6.1 km/h
 
+Messages are in English by default. If you ask in Portuguese, the model can request a Portuguese message instead:
+
+> **Tempo atual em Brasília**: 30,9°C, vento 6,1 km/h
+
 See [How it works](HOW_IT_WORKS.md) for the full flow from MCP client to Discord.
 
 ## Requirements
@@ -87,6 +91,7 @@ The webhook URL comes from `.env`, so it does not need to be in the client's con
 | `latitude` | number | yes | Decimal degrees, -90 to 90 |
 | `longitude` | number | yes | Decimal degrees, -180 to 180 |
 | `location_name` | string | no | Name shown in the message; defaults to the coordinates |
+| `language` | string | no | `en` (default) or `pt`; the model is told to match the language you write in |
 
 If Open-Meteo or Discord rejects a request, the tool returns an error with the details. Mentions such as `@everyone` are disabled in posted messages.
 
