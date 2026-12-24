@@ -20,13 +20,27 @@ Open-Meteo does not need an API key.
 
 In Discord, open **Edit Channel → Integrations → Webhooks → New Webhook**, then choose **Copy Webhook URL**. You need the Manage Webhooks permission.
 
-Treat the URL like a password: anyone who has it can post to the channel. Do not commit it.
+Treat the URL like a password: anyone who has it can post to the channel.
 
-### 2. Build
+### 2. Clone and configure
 
 ```bash
 git clone https://github.com/markodowd/rust-mcp-discord-weather.git
 cd rust-mcp-discord-weather
+cp .env.example .env
+```
+
+Edit `.env` and set your webhook URL:
+
+```dotenv
+DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/<id>/<token>"
+```
+
+`.env` is ignored by git, so the URL is not committed.
+
+### 3. Build
+
+```bash
 cargo build --release
 ```
 
@@ -39,7 +53,7 @@ The binary is written to `target/release/mcp-weather-discord`.
 From the repository folder:
 
 ```bash
-claude mcp add --scope user weather-discord -e DISCORD_WEBHOOK_URL="<url>" -- "$PWD/target/release/mcp-weather-discord"
+claude mcp add --scope user weather-discord -- "$PWD/target/release/mcp-weather-discord"
 ```
 
 `--scope user` makes the server available in every folder. Leave it out to register it for the current folder only.
@@ -54,16 +68,13 @@ Many clients accept a JSON configuration like this one. Use the absolute path to
 {
   "mcpServers": {
     "weather-discord": {
-      "command": "/absolute/path/to/target/release/mcp-weather-discord",
-      "env": {
-        "DISCORD_WEBHOOK_URL": "<url>"
-      }
+      "command": "/absolute/path/to/target/release/mcp-weather-discord"
     }
   }
 }
 ```
 
-Set the webhook URL in the client's configuration, because clients may not pass on variables exported in your shell.
+The webhook URL comes from `.env`, so it does not need to be in the client's configuration.
 
 ## Tool
 
@@ -79,6 +90,10 @@ If Open-Meteo or Discord rejects a request, the tool returns an error with the d
 
 ## Configuration
 
+Set these in `.env` or as environment variables. Environment variables take precedence, including any set in the MCP client's configuration.
+
+The server uses the nearest `.env` at or above the folder containing the binary, whichever folder the client starts it from. With the default build location, that is the one in the repository root. If you move the binary elsewhere, put a `.env` next to it. Restart the server after changing the file.
+
 | Variable | Required | Description |
 | --- | --- | --- |
 | `DISCORD_WEBHOOK_URL` | yes | Webhook to post to; the server exits if it is missing |
@@ -87,7 +102,7 @@ If Open-Meteo or Discord rejects a request, the tool returns an error with the d
 ## Test with MCP Inspector
 
 ```bash
-npx @modelcontextprotocol/inspector -e DISCORD_WEBHOOK_URL="<url>" ./target/release/mcp-weather-discord
+npx @modelcontextprotocol/inspector ./target/release/mcp-weather-discord
 ```
 
 Calling the tool from the Inspector posts a real message to your channel.

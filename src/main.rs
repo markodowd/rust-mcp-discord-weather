@@ -173,8 +173,38 @@ fn format_message(args: &WeatherArgs, weather: &WeatherResponse) -> String {
     )
 }
 
+/// Loads the nearest `.env` at or above the executable's folder, if there is one.
+///
+/// MCP clients choose the working directory, so searching from there could miss the file or pick up
+/// another project's. Variables that are already set take precedence.
+fn load_dotenv() -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| format!("could not locate executable: {e}"))?;
+    let Some(path) = exe
+        .ancestors()
+        .skip(1)
+        .map(|dir| dir.join(".env"))
+        .find(|path| path.is_file())
+    else {
+        return Ok(());
+    };
+    dotenvy::from_path(&path).map_err(|e| match e {
+        // The parser's own message quotes the line, which may hold the webhook URL.
+        dotenvy::Error::LineParse(..) => format!("{} contains an invalid line", path.display()),
+        e => format!("could not read {}: {e}", path.display()),
+    })
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Loading changes the process environment, so do it before the runtime starts any threads.
+    if let Err(error) = load_dotenv() {
+        eprintln!("error: {error}");
+        std::process::exit(1);
+    }
+    run()
+}
+
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // stdout carries the JSON-RPC stream, so logs must go to stderr.
     tracing_subscriber::fmt()
         .with_env_filter(
@@ -187,7 +217,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let webhook_url = match std::env::var(WEBHOOK_ENV) {
         Ok(url) if !url.trim().is_empty() => url.trim().to_owned(),
         _ => {
-            eprintln!("error: the {WEBHOOK_ENV} environment variable must be set");
+            eprintln!("error: {WEBHOOK_ENV} must be set in .env or the environment");
             std::process::exit(1);
         }
     };
